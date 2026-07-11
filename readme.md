@@ -4,20 +4,20 @@
 
 ```mermaid
 flowchart TD
-
+ 
     %%══════════════════════════════════════════════════════════════
     %% PHASE 1 — DELIVERY
     %%══════════════════════════════════════════════════════════════
-    subgraph PH1["① DELIVERY & MOTW Bypass"]
+    subgraph PH1["① DELIVERY VECTOR"]
         direction LR
-        EP["Stage 0\nEntry Point\nPolymorphic · Minimal footprint"]
-        D1["Container\nZIP · ISO · IMG · LNK\nHTML Smuggling · SFX\nMOTW Bypass · Zone.ID strip"]
-        D2["Malicious Document\nOffice VBA · XLM 4.0\nPDF JS · OneNote embed\nRTF exploit · VBA Stomping"]
-        D3["Steganography / Polyglot\nLSB image · IDAT PNG chunk\nID3 audio · EXIF metadata\nAppended EOF · dual-format valid"]
-        D4["Legitimate App Abuse\nDLL Sideloading\nCI/CD Pipeline Poisoning\nFake Update · MSI abuse\nZoom / Teams / VPN exploit"]
-        D5["Social Engineering\nSpearphishing · BEC · Vishing\nAiTM EvilGinx2 · Modlishka\nBitB · QR Phishing\nOAuth Consent Grant"]
-        D6["Physical / HID\nBadUSB · Rubber Ducky\nO.MG Cable · LAN Turtle\nThunderbolt DMA PCILeech\nFireWire IEEE 1394 DMA"]
-
+        EP["Entry Point\nStage 0 stub\nPolymorphic · Signed if possible\nMinimal footprint on disk"]
+        D1["Container\nZIP · ISO · IMG · LNK · VHD\nHTML Smuggling · SFX archive\nMOTW bypass · Zone.ID strip\nCAB self-extract"]
+        D2["Malicious Document\nVBA macro · XLM 4.0 · XLSB\nPDF JS · OneNote embed\nRTF exploit · DOCX remote template\nVBA Stomping · VBA Purging"]
+        D3["Steganography / Polyglot\nLSB pixel data · IDAT PNG chunk\nID3 audio tag · EXIF metadata\nAppended data after EOF marker\nValid in two formats simultaneously"]
+        D4["Legitimate App Abuse\nDLL Sideloading · MSI abuse\nCI/CD pipeline poisoning\nFake update · ClickOnce\nZoom / Teams / VPN CVE exploit"]
+        D5["Social Engineering\nSpearphishing · BEC · Vishing\nAiTM: EvilGinx2 · Modlishka\nBrowser-in-the-Browser (BitB)\nQR phishing · OAuth Consent Grant"]
+        D6["Physical / HID\nBadUSB · Rubber Ducky\nO.MG Cable · LAN Turtle\nThunderbolt DMA (PCILeech)\nFireWire IEEE 1394 DMA"]
+ 
         EP --> D1
         EP --> D2
         EP --> D3
@@ -25,252 +25,308 @@ flowchart TD
         EP --> D5
         EP --> D6
     end
-
+ 
     %%══════════════════════════════════════════════════════════════
-    %% PHASE 2 — OBFUSCATION
+    %% PHASE 2 — FIRST STAGE STUB & UNPACK
     %%══════════════════════════════════════════════════════════════
-    subgraph PH2["② OBFUSCATION & PACKING LAYER"]
+    subgraph PH2["② FIRST STAGE STUB & UNPACKING SEQUENCE"]
         direction LR
-        DR["Stage 1 — Core Dropper\nPosition-Independent Code (PIC)\nReflective Loader + Plugin Manager\nAPI Hashing · Multi-layer obfuscation"]
-        OB1["Packing & Encryption\nXOR · AES-256-CBC · ChaCha20\nVMProtect: proprietary VM bytecode\nThemida · Enigma Protector\nControl Flow Flattening\nJunk code + Opaque Predicates\nPolymorphic Engine: runtime rewrite\nMetamorphic: full binary rewrite\nMulti-stage decrypt strata 1→2→3"]
-        OB2["Static Analysis Evasion\nAPI Hashing: djb2 · FNV-1a · CRC32\nString Encryption XOR rolling key\nManual Map: PE load without LoadLibrary\nPEB.Ldr manipulation\nPE Header Wipe post-load\nFake Microsoft Certificate spoofing\nRandomised section names\nResource section as payload container\nAnti-disassembly: overlapping instructions"]
-
-        DR --> OB1
-        DR --> OB2
+        S1["Stage 0 Stub\nMinimal inline code\nNo imports visible\nNo strings in plaintext\nSelf-contained PIC shellcode"]
+        U1["Layer 1 — Outer Shell\nXOR / ROL decode\nKey derived from env (hostname hash)\nExposes encrypted Layer 2 blob"]
+        U2["Layer 2 — Packer\nAES-256-CBC decrypt\nKey + IV embedded obfuscated\nExposes compressed core"]
+        U3["Layer 3 — Core Loader\nLZ4 / zstd decompress\nReflective PE map in memory\nWipe decrypt key from RAM\nNever touches disk"]
+        S2["Core Dropper\nPosition-Independent Code\nAll imports resolved via API Hash\nPEB walk: no LoadLibrary call\nManual PE map: no Windows loader"]
+ 
+        S1 --> U1 --> U2 --> U3 --> S2
     end
-
+ 
     %%══════════════════════════════════════════════════════════════
-    %% PHASE 3 — RECON & ANTI-ANALYSIS
+    %% PHASE 3 — PRE-FLIGHT QUICK CHECKS
     %%══════════════════════════════════════════════════════════════
-    subgraph PH3["③ ENVIRONMENT RECON & ANTI-ANALYSIS"]
+    subgraph PH3["③ PRE-FLIGHT — QUICK CHEAP CHECKS (before any network call)"]
         direction LR
-        RC["Recon\nAnti-Analysis\nLayer"]
-        R1["VM / Sandbox Detection\nCPUID ECX bit 31\nRDTSC timing delta\nMAC: 08:00:27 · 00:0C:29\nGPU: no real 3D acceleration\nRAM < 4 GB · Res. < 1024px\nProcess: vmsrvc · vboxservice\nReg / File VM artifacts\nDisk < 80 GB · Uptime < 5 min"]
-        R2["EDR / AV Cartography\nProcess: CrowdStrike · Defender\nSentinelOne · Elastic · ESET\nKaspersky · Sophos · McAfee\nNTDLL hooks scan\nETW providers enumeration\nPPL detect · Minifilter drivers\nKernel callbacks PsSetLoad\nALPC ports enumeration"]
-        R3["Machine Context\nIsAdmin · SeDebugPrivilege\nOS Build + KB Patch Level\nDomain AD vs Workgroup\nSoftware: Zoom/Office/Teams/VPN\nHostname patterns: CORP- WKSTN- DC-\nTimezone · Language · Keyboard layout\nLAPS · SCCM · EDR exclusion folders\nUser count · Active sessions"]
-        R4["Anti-Debug\nIsDebuggerPresent\nPEB.NtGlobalFlag = 0x70\nNtQueryInformationProcess Cl.7\nDR0-DR3 Hardware Breakpoints\nRDTSC delta timing check\nSEH UnhandledExceptionFilter\nNtClose invalid handle trick\nOutputDebugString error trap\nParent PID = explorer.exe?"]
-        R5["Defense Bypass\nIndirect Syscalls SysWhispers2/3\nHell's Gate · Tartarus Gate\nFresh NTDLL Unhooking\nETW patch: mov [addr], C3 ret\nAMSI patch: AmsiScanBuffer\nHeaven's Gate x86→x64 far call\nWDAC / AppLocker bypass\nPPL bypass via BYOVD driver\nHVCI / VBS awareness\nKernelCallbackTable hijacking"]
-        R6["User Behavior Analysis\nMouse / KB idle > 5 min?\nBusiness hours: 8am-7pm Mon-Fri?\nClipboard: real content present?\nBrowser history > 100 items?\nDocuments / Desktop non-empty?\nActive windows count > 3?\nRecent files present?\nCrash dumps · Event logs non-empty?"]
-
-        RC --> R1
-        RC --> R2
-        RC --> R3
-        RC --> R4
-        RC --> R5
-        RC --> R6
+        QC["Quick Check\nEngine\nFail-fast: < 50ms\nNo network\nNo disk I/O"]
+        QC1["Obvious Sandbox Signals\nCPUID ECX bit 31 set?\nRAM < 2 GB?\nCPU cores = 1?\nScreen res = 800x600?\nProcess: wireshark · procmon · x32dbg\nMAC prefix: VMware/VBox/QEMU?"]
+        QC2["Debugger Presence\nIsDebuggerPresent (PEB.BeingDebugged)\nPEB.NtGlobalFlag = 0x70\nHeap flags: 0x40000060\nNtQueryInformationProcess Class 7\nDR0-DR3 hardware breakpoints set?"]
+        QC3["Process Parent Check\nParent PID = expected shell?\nIf parent = cscript/wscript/mshta:\nexpected (script delivery)\nIf parent = winword/excel:\nexpected (doc delivery)\nIf parent = unknown process:\nsuspect — sleep"]
+ 
+        QC --> QC1
+        QC --> QC2
+        QC --> QC3
     end
-
+ 
+    QSAFE{"Quick checks\npassed?"}
+    QDORMANT["Short Dormancy\nSleep 30-120 min (jitter)\nSimulate benign HTTP GET\nLog: obvious_sandbox=true\nRetry counter +1\nMax 3 retries → self-delete"]
+ 
     %%══════════════════════════════════════════════════════════════
-    %% DECISION + EVASION LOOP
+    %% PHASE 4 — DEEP ENVIRONMENT FINGERPRINT
     %%══════════════════════════════════════════════════════════════
-    SAFE{"Environment\nSafe?"}
-    EVADE["Evasion / Active Dormancy\nAdaptive sleep + crypto jitter\nTime-bomb: date / time / system event\nForked child sleep · Fiber sleep\nLess-detectable fallback payload\nFake positive ACK to C2\nBenign HTTP traffic simulation\nAuto-delete if conditions never met\nZombie mode: wait for external trigger\nMax retry counter → clean self-destruct"]
-
-    %%══════════════════════════════════════════════════════════════
-    %% PHASE 4 — C2
-    %%══════════════════════════════════════════════════════════════
-    subgraph PH4["④ CONFIG & C2 COMMUNICATION"]
+    subgraph PH4["④ DEEP ENVIRONMENT FINGERPRINT — builds CTX object in memory"]
         direction LR
-        CF["C2 Resolver\nMulti-layer decryption\nDynamic resolution"]
-        C1["Transport Encryption\nAES-256-CBC · XOR Rolling Key\nChaCha20-Poly1305 AEAD\nRC4 Custom · Salsa20\nJA3 / JA3S Spoofing\nMalleable C2 Profile\nHTTP/2 · WebSocket · gRPC\nCustom TLS Fingerprint"]
-        C2["Dead Drops\nPastebin · GitHub Gist · GitLab\nTelegram Bot · Discord Webhook\nDNS TXT/MX/AAAA covert channel\nBlockchain: ETH OP_RETURN · BTC\nNotion · MS Graph API · OneDrive\nSlack / Teams Webhook\nIPFS · Twitter DMs · RSS feeds"]
-        C3["Stealth Networking\nDomain Fronting Azure/AWS/CF\nDGA Domain Generation Algorithm\nFast Flux DNS rotation\nTor Hidden Service\nDNS-over-HTTPS (DoH)\nSMTP / IMAP covert channel\nWireGuard encapsulation\nSSH-over-HTTPS port 443 (sslh)\nGeo-restricted: C2 responds per country"]
-        C4["Dynamic Adaptation\nMachine fingerprint → C2 config\nPer-target custom modules\nHuman-in-the-Loop operator validation\nRemote kill switch\nSilent payload auto-update via C2\nAutomatic infrastructure rotation\nRe-beacon if checkin missed"]
-
-        CF --> C1
-        CF --> C2
-        CF --> C3
-        CF --> C4
+        DF["Deep Fingerprint\nBuilds CTX struct in memory\nEncrypted · Never written to disk\nFeeds all downstream decisions"]
+        DF1["Hardware & Timing\nCPUID leaf 0x40000000 (hypervisor)\nRDTSC delta: < threshold = VM\nGPU: Direct3D feature level check\nDisk: WMI size < 80GB?\nPhysical CPU model vs VM model\nHardware serial: all zeros?"]
+        DF2["EDR / AV Cartography\nNTDLL export scan: hooks present?\nWhich functions are hooked?\nProcess list → known EDR names\nCrowdStrike: CSFalcon process\nDefender: MsMpEng · WdNisSvc\nSentinelOne: SentinelAgent\nElastic: elastic-endpoint\nMinifilter list: fltMC filters\nPPL level of LSASS process\nETW providers: logman query\nALPC port names enumeration\nKernel callbacks: PsSetLoad*"]
+        DF3["Privilege & Context\nToken: IsAdmin? SeDebugPriv?\nIntegrity level: Medium/High/System\nDomain member or standalone?\nOS Build + KB patch level\nInstalled software fingerprint\nHostname pattern: CORP-/DC-/WKSTN-\nLanguage + timezone (CIS exclusion)\nLAPS deployed? SCCM running?\nActive directory reachable?"]
+        DF4["User Behavior Signals\nMouse trajectory: real movement?\nKeyboard: any real keystrokes?\nBrowser history: > 100 entries?\nRecent files: > 10 entries?\nClipboard: non-empty content?\nUptime > 30 min?\nActive windows: > 3?\nBusiness hours: 08:00-19:00?"]
+        DF5["Network Context\nExternal IP → geo lookup (DNS)\nCorporate proxy detected?\nDNS suffix: internal domain?\nNetwork interfaces: VPN adapter?\nARP table: active hosts > 5?\nFirewall outbound: test port 443\nTest port 53 UDP (DNS available?)"]
+ 
+        DF --> DF1
+        DF --> DF2
+        DF --> DF3
+        DF --> DF4
+        DF --> DF5
     end
-
+ 
+    DSAFE{"Environment\nlegit target?"}
+    DDORMANT["Long Dormancy\nAdaptive sleep 2h-48h + crypto jitter\nTime-bomb: resume at specific date\nForked child holds sleep, parent exits\nFiber-based sleep (harder to detect)\nFake benign traffic during wait\nPositive ACK sent to C2 dead-drop\nAuto-delete if never triggered in 7d"]
+ 
     %%══════════════════════════════════════════════════════════════
-    %% PHASE 5 — MODULE MANAGER
+    %% PHASE 5 — TECHNIQUE SELECTION ENGINE
     %%══════════════════════════════════════════════════════════════
-    subgraph PH5["⑤ MODULE MANAGER & PLUGIN SYSTEM"]
+    subgraph PH5["⑤ TECHNIQUE SELECTION ENGINE — CTX-driven decisions"]
         direction LR
-        MM["Module Manager\nMicro-kernel Plugin System\n100% In-Memory · Encrypted at rest\nSHA-256 per plugin · Auto-rollback"]
-        M1["Download Engine\nHTTP/S · DNS tunnel\nSMB Named Pipe · ICMP\nWebSocket stream\nIn-memory stego decode\nHMAC verify before exec\nRollback if hash invalid\nFallback protocol if C2 down"]
-        M2["Fileless Execution Engine\nReflective DLL Injection\n.NET Assembly via CLR Hosting\nCLR Hijacking via COM\nProcess Hollowing\nModule Stomping (TxF)\nPhantom DLL Hollowing\nEarly Bird APC Queue Injection\nThread Hijacking\nProcess Doppelgänging\nGhost Writing\nFiber-based Execution\nCallback: EnumWindows abuse\nIFEO Injection · Pool Party W11"]
-        M3["Persistence Manager\nRun/RunOnce · Scheduled Task COM\nWMI Event Subscription\nCOM Hijacking InprocServer32\nAppInit_DLL · AppCertDLL\nBITS Job · Print Processor DLL\nPort Monitor · Netsh Helper DLL\nSSP DLL · Active Setup\nScreenSaver SCRNSAVE.EXE key\nOffice / VS Code Add-ins\nService Binary Hijacking\nUEFI Bootkit (firmware level)"]
-        M4["Self-Defense Module\nAnti-tamper: DACL deny all\nHandle duplication to lock file\nCall Stack Spoofing\nMemory encrypt idle pages\nAnti-dump: permission swap\nGuardian watchdog thread\nCritical Process flag NtSetInfo\nSelf-encrypted at rest (AES-XTS)"]
-        M5["CVE / LOLBins Engine\nDynamic prioritisation from C2\nParams: URL/IP/Shellcode/Key\nVersion check before execution\nParallel multi-vector execution\nEnvironment-based scoring\nAuto-fallback on failure"]
-
-        MM --> M1
-        MM --> M2
-        MM --> M3
-        MM --> M4
-        MM --> M5
+        TSE["Technique\nSelection Engine\nReads CTX struct\nOutputs ordered\ntechnique list"]
+        TSE1["EDR Bypass Route\n─────────────────\nNo EDR detected:\nStandard API calls OK\n─────────────────\nDefender only:\nAMSI patch + ETW patch\n─────────────────\nCrowdStrike Falcon:\nFresh NTDLL map + indirect syscalls\n─────────────────\nSentinelOne (PPL):\nBYOVD required first\n─────────────────\nMultiple / unknown:\nFull chain: BYOVD + fresh NTDLL\n+ indirect syscalls + ETW + AMSI"]
+        TSE2["Privilege Route\n─────────────────\nSYSTEM / High integrity:\nKernel techniques available\nBYOVD if EDR PPL-protected\nToken duplication direct\n─────────────────\nMedium integrity (user):\nUAC bypass required\nUser-mode injection only\nNo kernel driver loading\n─────────────────\nLow integrity:\nVery limited options\nEscape sandbox first\nAppContainer bypass if applicable"]
+        TSE3["Injection Target Route\n─────────────────\nLong-lived system process:\nsvchost.exe (select instances)\nlsass.exe (risky, flagged)\nspoolsv.exe\n─────────────────\nUser-space target:\nBrowser child process\nOffice process\nExplorer.exe\n─────────────────\nSelf-injection:\nNew suspended process\nSpawn + hollow\nDoppelgänging (TxF)"]
+        TSE4["C2 Channel Route\n─────────────────\nPort 443 open:\nHTTPS primary\n─────────────────\n443 blocked, 53 open:\nDNS-over-HTTPS (DoH)\n─────────────────\nAll filtered:\nDNS TXT fallback\nICMP covert channel\n─────────────────\nAll blocked:\nDead drop polling only\n(Pastebin / GitHub Gist)"]
+ 
+        TSE --> TSE1
+        TSE --> TSE2
+        TSE --> TSE3
+        TSE --> TSE4
     end
-
+ 
     %%══════════════════════════════════════════════════════════════
-    %% PHASE 6 — EXPLOIT
+    %% PHASE 6 — DEFENSE EVASION (ordered sequence)
     %%══════════════════════════════════════════════════════════════
-    subgraph PH6["⑥ EXPLOIT & LOLBins LAYER"]
+    subgraph PH6["⑥ DEFENSE EVASION — ordered execution based on TSE output"]
         direction LR
-        EX["Exploit\nDispatcher\nC2-prioritised"]
-        E1["CVE / Zero-Day Plugins\nPrintNightmare CVE-2021-34527\nEternalBlue MS17-010 (SMBv1)\nZeroLogon CVE-2020-1472\nnoPac CVE-2021-42278/42287\nLog4Shell · ProxyShell / ProxyLogon\nHiveNightmare CVE-2021-36934\nDirtyPipe Linux CVE-2022-0847\nBrowser V8 · PDF · Office RCE\nZoom / Teams / VPN client CVEs\nHypervisor escape (nation-state)"]
-        E2["LOLBins Chain\nPowerShell IEX / DownloadString\nMSBuild inline C# task\nRegsvr32 /s /n /i:url.sct\nCMSTP .inf UNC path\nCertutil -decode / -urlcache\nMshta .hta VBScript / JS\nWmic process call create\nRundll32 javascript:\nInstallUtil /logfile=\nMsiexec /q /i http://\nForfiles · Odbcconf\nRegasm · Regsvcs · Xwizard\nMavinject /INJECTRUNNING\n+ 10 more LOLBAS binaries"]
-        E3["BYOVD & Native Stagers\nCapcom.sys · gdrv.sys\nRTCore64.sys · DBUtil_2_3\nmhyprot2.sys (Genshin Impact)\nKernel write primitive → kill EDR\nPatch PsLoad callbacks\nCOFF / BOF Beacon Object Files\nGo / Rust minimal stager\nCustom shellcode in C / ASM"]
-
-        EX --> E1
-        EX --> E2
-        EX --> E3
+        EV["Evasion\nSequencer\nOrdered steps\nAbort if any\ncritical step fails"]
+        EV1["Step 1 — BYOVD (if needed)\nLoad signed vulnerable driver\nCapcom.sys · gdrv.sys · RTCore64\nDBUtil_2_3 · mhyprot2.sys\nKernel write primitive acquired\nDisable PPL on LSASS\nPatch EDR kernel callbacks\nRemove EDR minifilter registration"]
+        EV2["Step 2 — NTDLL Refresh\nMap fresh NTDLL from disk\nOverwrite hooked stubs in memory\nMethod A: NtOpenFile + NtCreateSection\nMethod B: Manual PE map from KnownDLLs\nMethod C: Copy from suspended process\nVerify: re-scan for remaining hooks"]
+        EV3["Step 3 — Syscall Bypass\nHell's Gate: read syscall ID from NTDLL\nTartarus Gate: handle hooked stubs\nSysWhispers3: per-function stub gen\nHeaven's Gate: x86→x64 far call\nAll sensitive alloc/exec via raw syscall\nNo call to hooked ntdll functions"]
+        EV4["Step 4 — Telemetry Suppression\nETW patch: NtTraceEvent ret stub\nETW provider: EtwEventWrite patch\nAMSI: AmsiScanBuffer ret+0 patch\nAMSI: AmsiOpenSession stub\nCLR ETW: bypass for .NET assembly\nSysmon: if PPL not active → unload"]
+        EV5["Step 5 — Call Stack & Timing\nCall Stack Spoofing: synthetic frames\nPPID Spoofing: spawn via CreateProcess\nReturn Address Spoofing\nSleep obfuscation: encrypt .text\nduring sleep (Ekko / Foliage)\nJitter all timing: no fixed intervals"]
+ 
+        EV --> EV1
+        EV --> EV2
+        EV --> EV3
+        EV --> EV4
+        EV --> EV5
     end
-
+ 
+    EVSAFE{"Evasion\ncomplete?"}
+    EVRETRY["Partial Evasion Retry\nReport partial status to C2\nRequest alternate technique params\nAttempt next bypass variant\nIf all variants exhausted:\nOperate in degraded stealth mode\nOr abort + self-delete if risk too high"]
+ 
     %%══════════════════════════════════════════════════════════════
-    %% DECISION + RETRY LOOP
+    %% PHASE 7 — C2 RESOLUTION
     %%══════════════════════════════════════════════════════════════
-    OK{"Technique\nSucceeded?"}
-    RETRY["Deep Fallback\nNext plugin by C2 priority\nExponential sleep + jitter\nRequest new params from C2\nSwitch execution vector\nExtended stealth degraded mode\nMax retries reached → self-destruct\nC2 log: failure context reported"]
-
-    %%══════════════════════════════════════════════════════════════
-    %% PRIVILEGE ESCALATION
-    %%══════════════════════════════════════════════════════════════
-    PRIVESC["Privilege Escalation\nToken Manipulation / Impersonation\nNamed Pipe: ImpersonateNamedPipeClient\nToken Duplication: DuplicateTokenEx → SYSTEM\nUAC Bypass: fodhelper · CMSTPLUA\nsdclt · eventvwr · wsreset · diskcleanup\nPrintSpoofer · JuicyPotato · GodPotato\nSweetPotato · EfsPotato\nSeImpersonatePrivilege → SYSTEM token\nAlwaysInstallElevated MSI trick\nUnquoted Service Path injection\nService Binary Path Hijacking (SCM)\nDLL planting in auto-elevate process\nLocal privilege CVEs per OS build"]
-
-    %%══════════════════════════════════════════════════════════════
-    %% STAGER
-    %%══════════════════════════════════════════════════════════════
-    STAGER["Stage 2 — Advanced Stager\nIn-Memory Loader · Minimal footprint\nBeacon established · C2 channel live\nEnvironment validated and stable"]
-
-    %%══════════════════════════════════════════════════════════════
-    %% PHASE 7 — POST-EXPLOITATION
-    %%══════════════════════════════════════════════════════════════
-    subgraph PH7["⑦ POST-EXPLOITATION · AD · CLOUD"]
+    subgraph PH7["⑦ C2 RESOLUTION — multi-layer fallback"]
         direction LR
-        PF["Stage 3\nPost-Ex Framework\nCobalt Strike · Sliver\nHavoc · Mythic\nBruteRatel · Custom"]
-        N1["Discovery & Enumeration\nBloodHound · SharpHound\nLDAP queries · PowerView\nGPO · SPN · Trust mapping\nADCS templates via Certipy\nSCCM · EWS · MAPI · OWA\nShares · Routes · VLANs"]
-        N2["Credential Dumping\nMimikatz · Nanodump · Pypykatz\nSilentProcessExit dump trick\nDCSync: DS-Replication-Get-Changes\nNTDS.dit + VSS + secretsdump\nDPAPI master key offline decrypt\nBrowser · Vault / CredMgr\nWDigest ForceUseLogonCredential\nKeePass · .aws · .kube · SSH Keys\nSCCM NAA creds · Wi-Fi profiles\nAutologon registry · VPN configs"]
-        N3["Lateral Movement\nPass the Hash (PtH)\nPass the Ticket (PtT) — Rubeus\nOverPass the Hash → TGT\nGolden Ticket: krbtgt forgery\nSilver Ticket: TGS forgery\nWMI · PsExec · DCOM\nRDP Hijack tscon · WinRM\nchisel · ligolo-ng tunnels\nSMB Named Pipe · SCCM Script\nPetitPotam · DFSCoerce NTLM relay\nIPMI / BMC credential reuse"]
-        N4["Advanced AD Attacks\nDCShadow: register fake DC via LDAP\nACL Backdoor: WriteDACL / WriteOwner\nSID History injection cross-domain\nSkeleton Key: patch LSASS in memory\nAS-REP Roasting: no-preauth accounts\nKerberoasting: SPN → offline crack\nConstrained Delegation S4U2Proxy\nRBCD: msDS-AllowedToActOnBehalf\nUnconstrained Delegation + printerbug\nADCS ESC1: SAN misconfigured template\nADCS ESC2: Any Purpose EKU\nADCS ESC3: Enrollment Agent abuse\nADCS ESC4: Template ACL write\nADCS ESC6: EDITF_ATTRIBUTESUBJECTALTNAME\nADCS ESC8: NTLM relay to web enroll\nnoPac · ZeroLogon · Forest Trust abuse"]
-        N5["Azure / M365 / Cloud\nGolden SAML: ADFS token forgery\nPass-the-PRT (Primary Refresh Token)\nAzure IMDS v1 token theft\nAWS IMDS v1: 169.254.169.254\nGCP metadata: computeMetadata/v1\nOAuth Consent Phishing\nConditional Access MFA bypass\nPTA Poisoning (Pass-Through Auth)\nGraph API abuse · AAD Connect dump\nDevOps PAT · Managed Identity token\n~/.azure/ CLI cache · Storage keys"]
-        N6["Container / Cloud Escape\nDocker socket /var/run/docker.sock\nPrivileged container --privileged\ncgroup v1 release_agent exploit\nrunc CVE-2019-5736\nKubernetes RBAC misconfiguration\nK8s SA token /var/run/secrets/\nEtcd API unauthenticated port 2379\nHostPath volume mount abuse\nFalco / Tetragon detection evasion\nContainerd shim breakout"]
-
-        PF --> N1
-        PF --> N2
-        PF --> N3
-        PF --> N4
-        PF --> N5
-        PF --> N6
+        C2R["C2 Resolution\nEngine\nMulti-layer decrypt\nof embedded config"]
+        C2R1["Primary C2\nHTTPS to hardcoded domain\nJA3/JA3S spoofed (Chrome profile)\nMalleable profile: mimics Office365\nDomain Fronting via CDN if needed\nCustom TLS fingerprint\nBeacon: random interval + jitter"]
+        C2R2["Fallback: Dead Drops\nPastebin → parse specific format\nGitHub Gist → specific account\nDNS TXT record (known domain)\nBlockchain OP_RETURN (ETH/BTC)\nNotion page · Google Doc\nMS Graph API (OneDrive file)\nParse → extract encrypted C2 addr"]
+        C2R3["Last Resort: DGA\nSeed: date + hostname hash\nGenerate 1000 candidate domains\nProbe each via DNS A record\nFirst responsive → attempt C2\nDoH (1.1.1.1/dns-query) if DNS blocked"]
+        C2R4["C2 Comms Protocol\nAll traffic: AES-256-CBC + HMAC\nCustom header mimicry\nHTTP/2 or WebSocket if available\ngRPC tunnel as alternative\nBeacon: send encrypted CTX fingerprint\nReceive: encrypted config + module list"]
+ 
+        C2R --> C2R1
+        C2R --> C2R2
+        C2R --> C2R3
+        C2R1 --> C2R4
+        C2R2 --> C2R4
+        C2R3 --> C2R4
     end
-
+ 
+    C2SAFE{"C2 reachable\n& authenticated?"}
+    C2RETRY["C2 Retry Logic\nSleep exponential: 5m→10m→30m→2h\nRotate through all fallback channels\nIf operator sends kill: self-delete\nIf max retries: long dormancy 24-72h\nThen retry full C2 resolution sequence"]
+ 
     %%══════════════════════════════════════════════════════════════
-    %% PHASE 8 — PAYLOADS
+    %% PHASE 8 — CONFIG & MODULE RECEPTION
     %%══════════════════════════════════════════════════════════════
-    subgraph PH8["⑧ FINAL PAYLOADS"]
+    subgraph PH8["⑧ CONFIG RECEPTION & OPERATOR VALIDATION"]
         direction LR
-        PY["Stage 4\nFinal Payloads\nMission objective"]
-        PA["Stealer\nCredentials · Cookies · Sessions\nCrypto wallets: MetaMask / Exodus\nSSH Keys · .aws · .kube\nMFA TOTP codes · OAuth refresh tokens\nIn-memory fileless keylogger\nOn-demand screenshots\nClipboard hijack · Form grabber\nBrowser extension data\nDiscord / Telegram local sessions"]
-        PB["RAT / Backdoor\nFull-duplex encrypted shell\nWebcam · Microphone activation\nKernel or user-mode keylogger\nScheduled / on-demand screenshots\nBidirectional file browser & transfer\nSOCKS5 pivot · RDP over C2\nVNC over tunnel · Port forward\nProcess / Service / Registry mgmt\nRemote netstat · ARP · ifconfig"]
-        PC["Ransomware / Wiper\nRSA-4096 + AES-256-GCM hybrid\nDouble extortion: .onion leak site\nTriple: DDoS + client/media notif.\nWiper: MBR overwrite → unbootable\nMFT destruction: $MFT records wiped\nVSS delete BEFORE encryption\nLateral encryption of network shares\nPartial 10% encryption for speed\nRaaS affiliate commission model"]
-        PD["Covert Exfiltration\nDNS covert: TXT/A/AAAA chunks\nHTTPS low-and-slow < 1 Mbps\nOutbound steganography PNG/JPEG\nCloud upload: S3 · GCS · OneDrive\nSlack / Teams covert channel\nOff-hours only: 2am-5am\nAdaptive bandwidth throttling\nFragmentation + C2 reassembly\nzstd compression + AES encryption"]
-
-        PY --> PA
-        PY --> PB
-        PY --> PC
-        PY --> PD
+        CFG["Config &\nModule\nReception"]
+        CFG1["Receive Operator Config\nHuman-in-the-Loop validation\nOperator reviews CTX fingerprint\nDecides: proceed / abort / sleep\nSends signed config blob back\nConfig includes: targets · modules\ntiming · persistence yes/no · privesc path"]
+        CFG2["Config Contents (encrypted)\nTarget injection process\nC2 beacon interval + jitter\nPresistence: enabled / method\nPrivesc: required / method\nAnti-forensics: level 1-3\nModule list: which plugins to load\nPayload URL + expected hash\nPayload decrypt key (ephemeral)\nSelf-destruct date"]
+        CFG3["Module Download\nReceive plugin blobs on demand\nEach plugin: encrypted + signed\nVerify HMAC before any exec\nLoad in isolated memory region\nRollback if integrity check fails\nPlugins never written to disk"]
+ 
+        CFG --> CFG1 --> CFG2 --> CFG3
     end
-
+ 
     %%══════════════════════════════════════════════════════════════
-    %% PHASE 9 — OPSEC
+    %% PHASE 9 — MEMORY PREPARATION & INJECTION
     %%══════════════════════════════════════════════════════════════
-    subgraph PH9["⑨ ANTI-FORENSICS & OPSEC"]
+    subgraph PH9["⑨ MEMORY PREPARATION & PROCESS INJECTION"]
         direction LR
-        OP["OPSEC\nFinal Entry"]
-        Q1["System Trace Cleanup\nTimestomping: MACE attributes forged\n$MFT direct manipulation\n$LogFile wipe (NTFS journal)\nShellbag: HKCU BagMRU cleanup\nPrefetch: C:\\Windows\\Prefetch\\ wipe\nAmcache.hve execution history\nUSNJrnl $J flush / zero-fill\nEvent Log: wevtutil cl + byte patch\nSysmon driver unload / config tamper\nETW provider patch (ret instruction)\nLNK · JumpList · Thumbcache wipe\nWER error reports · WMI trace logs"]
-        Q2["Memory & Infrastructure\nProcess memory scrub before exit\nSelf-delete: rename + MoveFileEx trick\nDelayed delete MOVEFILE_DELAY\nHeap scrub before HeapFree\nVSS: vssadmin delete shadows /all\nwbadmin delete backup catalog\nbcdedit recovery options wiped\nDNS cache: ipconfig /flushdns\nARP cache: arp -d *\nRAM Slack Space cleanup\nNetflow · Firewall log wiping\nBrowser history if used as pivot"]
-        Q3["Behavioural OPSEC\nPolymorphic sleep: 1h-24h random\nCall Stack Spoofing: synthetic frames\nPPID Spoof: parent = explorer.exe\nPEB.ImagePathName renaming\nProcess masquerading: svchost · lsass\nC2 mimicry: Chrome UA + headers\nKill switch: auto-destruct on alert\nMinimal disk + network footprint\nPost-mission infrastructure rotation\nBurned C2 domain → new domain\nFinal encrypted report to operator"]
-
-        OP --> Q1
-        OP --> Q2
-        OP --> Q3
+        MEM["Memory\nPreparation\nEngine"]
+        MEM1["Allocate Execution Region\nVirtualAllocEx with RW (not RWX)\nWrite shellcode / PE\nVirtualProtect → RX only after write\nAvoid RWX: flagged by most EDRs\nUse TX-patched (TxF) if available"]
+        MEM2["Injection Technique (from TSE)\n─── High Priv ───\nProcess Hollowing: ZwUnmapViewOfSection\nModule Stomping: overwrite legit DLL\nTransacted Hollowing (TxF NTFS)\nPhantom DLL Hollowing\nProcess Doppelgänging\n─── Any Priv ───\nEarly Bird APC: before thread runs\nThread Hijacking: SuspendThread+Ctx\nReflective DLL: self-loading PE\nGhost Writing: no WriteProcessMemory\nFiber Execution: CreateFiber\nCallback abuse: EnumWindows etc.\nPool Party: thread pool Work Items"]
+        MEM3["Execution Trigger\nResumeThread (APC / hollowing)\nSetThreadContext (hijacking)\nCreateRemoteThread (fallback)\nQueueUserAPC + alertable wait\nNtCreateThreadEx (direct syscall)\nRtlCreateUserThread"]
+ 
+        MEM --> MEM1 --> MEM2 --> MEM3
     end
-
+ 
     %%══════════════════════════════════════════════════════════════
-    %% FINAL NODE
+    %% PHASE 10 — PERSISTENCE (optional, config-driven)
     %%══════════════════════════════════════════════════════════════
-    FINAL(["Persistent Access · Stable C2\nOperator in full control\nInfrastructure ready to pivot"])
-
+    subgraph PH10["⑩ PERSISTENCE — only if config.persistence = true"]
+        direction LR
+        PER["Persistence\nModule\nConfig-gated\nPrivilege-aware"]
+        PER1["High Privilege Methods\nWMI Event Subscription (permanent)\nSCTask via COM (hidden · SYSTEM)\nService Binary registration\nSSP DLL (loaded by LSASS)\nPort Monitor DLL\nBoot: BootExecute · PendingFileRename\nUEFI (nation-state level · rare)"]
+        PER2["Low / Medium Privilege\nRun / RunOnce registry key\nScheduled Task (user context)\nCOM Hijacking: InprocServer32\nDLL Search Order Hijacking\nStartup folder LNK\nOffice Add-in DLL\nScreenSaver SCRNSAVE key\nBITS Job (background service)"]
+        PER3["Persistence Anti-Detection\nTimestamp the persistence artifact\nMatch name to legit system entry\nHide in deep registry path\nUse indirect trigger (not direct run)\nTest: reboot simulation in memory\nLog persistence method to C2"]
+ 
+        PER --> PER1
+        PER --> PER2
+        PER --> PER3
+    end
+ 
     %%══════════════════════════════════════════════════════════════
-    %% INTER-PHASE SPINE (vertical connections)
+    %% PHASE 11 — PAYLOAD STAGING
     %%══════════════════════════════════════════════════════════════
-    EP --> DR
-    DR --> RC
-    RC --> SAFE
-
-    SAFE -->|"No — Suspicious"| EVADE
-    EVADE --> RC
-
-    SAFE -->|"Yes — Safe"| CF
-    CF --> MM
-    M5 --> EX
-
-    EX --> OK
-
-    OK -->|"No — Failed"| RETRY
-    RETRY --> EX
-
-    OK -->|"Yes — Success"| PRIVESC
-    PRIVESC --> STAGER
-    STAGER --> PF
-
-    PF --> PY
-    PY --> OP
-    OP --> FINAL
-
+    subgraph PH11["⑪ PAYLOAD STAGING — download · verify · decrypt · reflect-load"]
+        direction LR
+        STG["Payload\nStaging\nSequence"]
+        STG1["Download (via active C2 channel)\nReceive chunked encrypted blob\nChunks: random size + random delay\nMimics legitimate file download\nHTTPS / DNS tunnel / WebSocket\nResumable if connection drops\nStore chunks in named heap alloc\nNever touch disk"]
+        STG2["Integrity Verification\nSHA-256 hash of full blob\nExpected hash received from C2\nIf mismatch: discard + re-request\nHMAC-SHA256 with session key\nVerify operator signature (Ed25519)\nAbort if any check fails"]
+        STG3["In-Memory Decryption\nAES-256-GCM with ephemeral key\nKey received once via C2 (deleted after)\nXOR second pass with machine-derived key\nHostname + MAC + install timestamp\nDecrypted PE/shellcode in isolated page\nScrub ciphertext from RAM after decrypt"]
+        STG4["Reflect-Load & Execute\nReflective DLL loader (no LoadLibrary)\nFix relocations · resolve imports\nManually map sections (RW then RX)\nCall DllMain / entry point\nPass CTX struct as parameter\nPayload inherits C2 channel\nPayload receives full CTX fingerprint"]
+ 
+        STG --> STG1 --> STG2 --> STG3 --> STG4
+    end
+ 
+    %%══════════════════════════════════════════════════════════════
+    %% PHASE 12 — DROPPER CLEANUP & HANDOFF
+    %%══════════════════════════════════════════════════════════════
+    subgraph PH12["⑫ DROPPER SELF-CLEANUP & HANDOFF"]
+        direction LR
+        CLN["Cleanup &\nHandoff\nSequence"]
+        CLN1["Memory Cleanup\nScrub all dropper pages (RtlZeroMemory)\nFree decrypt key material\nFree CTX struct (zeroed first)\nScrub stack frames of dropper\nScrub heap allocations\nUnmap dropper PE from memory\nSelf-overwrite code section"]
+        CLN2["Trace Cleanup (if on disk)\nSelf-delete: rename to temp name\nMoveFileEx MOVEFILE_DELAY_UNTIL_REBOOT\nAlternative: open self + delete on close\nClear Prefetch entry if accessible\nClear Amcache entry if accessible\nTimestomp any created files"]
+        CLN3["Handoff\nPayload now owns execution\nPayload owns C2 channel\nDropper context fully erased\nPayload signals C2: Stage 2 active\nOperator confirmed: dropper success\nDropper code unreachable in memory"]
+ 
+        CLN --> CLN1 --> CLN2 --> CLN3
+    end
+ 
+    %%══════════════════════════════════════════════════════════════
+    %% FINAL
+    %%══════════════════════════════════════════════════════════════
+    FINAL(["Stage 2 Agent Active\nIn memory · No disk artifact\nC2 channel live · CTX handed off\nDropper fully erased"])
+ 
+    %%══════════════════════════════════════════════════════════════
+    %% INTER-PHASE SPINE
+    %%══════════════════════════════════════════════════════════════
+    EP --> S1
+ 
+    S2 --> QC
+    QC --> QSAFE
+ 
+    QSAFE -->|"No — obvious sandbox"| QDORMANT
+    QDORMANT --> QC
+ 
+    QSAFE -->|"Yes — proceed"| DF
+    DF --> DSAFE
+ 
+    DSAFE -->|"No — not a real target"| DDORMANT
+    DDORMANT --> DF
+ 
+    DSAFE -->|"Yes — real target"| TSE
+    TSE --> EV
+ 
+    EV --> EVSAFE
+ 
+    EVSAFE -->|"No — bypass failed"| EVRETRY
+    EVRETRY --> EV
+ 
+    EVSAFE -->|"Yes — defenses down"| C2R
+    C2R --> C2SAFE
+ 
+    C2SAFE -->|"No — unreachable"| C2RETRY
+    C2RETRY --> C2R
+ 
+    C2SAFE -->|"Yes — comms live"| CFG
+    CFG --> MEM
+    MEM --> PER
+    PER --> STG
+    STG --> CLN
+    CLN --> FINAL
+ 
     %%══════════════════════════════════════════════════════════════
     %% STYLES
     %%══════════════════════════════════════════════════════════════
-    style EP      fill:#c0392b,color:#fff,stroke:#922b21
-    style DR      fill:#e67e22,color:#fff,stroke:#ca6f1e
-    style RC      fill:#d35400,color:#fff,stroke:#ba4a00
-    style SAFE    fill:#2c3e50,color:#fff,stroke:#1a252f
-    style EVADE   fill:#626567,color:#fff,stroke:#515a5a
-    style CF      fill:#2980b9,color:#fff,stroke:#1f618d
-    style MM      fill:#2471a3,color:#fff,stroke:#1a5276
-    style M5      fill:#f39c12,color:#fff,stroke:#d68910
-    style EX      fill:#f39c12,color:#fff,stroke:#d68910
-    style OK      fill:#2c3e50,color:#fff,stroke:#1a252f
-    style RETRY   fill:#626567,color:#fff,stroke:#515a5a
-    style PRIVESC fill:#922b21,color:#fff,stroke:#7b241c
-    style STAGER  fill:#1e8449,color:#fff,stroke:#196f3d
-    style PF      fill:#1a5276,color:#fff,stroke:#154360
-    style PY      fill:#145a32,color:#fff,stroke:#0e4125
-    style OP      fill:#616a6b,color:#fff,stroke:#515a5a
-    style FINAL   fill:#1a1a2e,color:#eee,stroke:#555
+    style EP       fill:#c0392b,color:#fff,stroke:#922b21
+    style S1       fill:#e67e22,color:#fff,stroke:#ca6f1e
+    style S2       fill:#e67e22,color:#fff,stroke:#ca6f1e
+    style QC       fill:#d35400,color:#fff,stroke:#ba4a00
+    style QSAFE    fill:#2c3e50,color:#fff,stroke:#1a252f
+    style QDORMANT fill:#626567,color:#fff,stroke:#515a5a
+    style DF       fill:#d35400,color:#fff,stroke:#ba4a00
+    style DSAFE    fill:#2c3e50,color:#fff,stroke:#1a252f
+    style DDORMANT fill:#626567,color:#fff,stroke:#515a5a
+    style TSE      fill:#8e44ad,color:#fff,stroke:#6c3483
+    style EV       fill:#2980b9,color:#fff,stroke:#1f618d
+    style EVSAFE   fill:#2c3e50,color:#fff,stroke:#1a252f
+    style EVRETRY  fill:#626567,color:#fff,stroke:#515a5a
+    style C2R      fill:#2471a3,color:#fff,stroke:#1a5276
+    style C2SAFE   fill:#2c3e50,color:#fff,stroke:#1a252f
+    style C2RETRY  fill:#626567,color:#fff,stroke:#515a5a
+    style CFG      fill:#2471a3,color:#fff,stroke:#1a5276
+    style MEM      fill:#1a5276,color:#fff,stroke:#154360
+    style PER      fill:#1a5276,color:#fff,stroke:#154360
+    style STG      fill:#1e8449,color:#fff,stroke:#196f3d
+    style CLN      fill:#616a6b,color:#fff,stroke:#515a5a
+    style FINAL    fill:#1a1a2e,color:#eee,stroke:#555
 ```
-
+ 
 ---
-
+ 
+## Key architectural improvements over v3
+ 
+**Decision trees inside each phase** — technique selection is now explicit and conditional, not just a list of parallel options.
+ 
+**Privilege-aware branching** in Phase 5 (TSE): SYSTEM vs Medium vs Low integrity lead to fundamentally different technique chains.
+ 
+**EDR-specific bypass routing** in Phase 5 (TSE): the bypass chosen depends on which specific product was detected in Phase 4 — Defender requires only userland patches, SentinelOne with PPL requires a kernel driver first.
+ 
+**Ordered evasion sequence** in Phase 6: BYOVD must run before NTDLL refresh (you need kernel access to cleanly unload hooks), which must run before syscall bypass setup, which must run before memory allocation. Order matters.
+ 
+**Separated pre-flight from deep recon** — Phase 3 runs cheap checks in under 50ms with no network calls. Only if those pass does Phase 4 run the expensive, comprehensive fingerprint. This avoids wasting time and generating noise in obvious sandboxes.
+ 
+**C2 resolution with typed fallback chain** in Phase 7: primary → dead drops → DGA. Each fallback has a different operational signature and is used in order of detectability.
+ 
+**Staging sequence in Phase 11** makes explicit the 4-step chain: download in chunks → verify HMAC + Ed25519 signature → decrypt with ephemeral key → reflect-load. The key is used once and deleted.
+ 
+**Cleanup sequence in Phase 12** separates memory cleanup (CTX struct, dropper pages, stack frames) from disk cleanup (self-delete, timestomping), and ends with an explicit handoff signal.
+ 
+---
+ 
 ## Quick Glossary
-
-| Term | Short explanation |
+ 
+| Term | Explanation |
 |---|---|
 | **PIC** | Position-Independent Code — executes from any memory address without relocation |
 | **Reflective DLL** | A DLL that maps itself into memory without calling `LoadLibrary` |
-| **MOTW** | Mark of the Web — `Zone.Identifier` ADS stream flagging a file as downloaded from the internet |
-| **VBA Stomping** | Replacing compiled VBA p-code with a clean stub to fool static scanners |
-| **LSB Steganography** | Hiding data inside the least significant bit of image pixels |
-| **AMSI** | Antimalware Scan Interface — Windows API that lets AV engines scan in-memory content |
-| **ETW** | Event Tracing for Windows — kernel-level telemetry pipeline used by EDRs |
-| **Hell's Gate** | Reads the raw syscall ID directly from NTDLL to invoke the kernel without hooked wrappers |
+| **MOTW** | Mark of the Web — `Zone.Identifier` ADS stream flagging a file as internet-sourced |
+| **VBA Stomping** | Replacing compiled VBA p-code with a clean stub to deceive static scanners |
+| **AMSI** | Antimalware Scan Interface — Windows API enabling AV engines to scan in-memory content |
+| **ETW** | Event Tracing for Windows — kernel telemetry pipeline used by EDRs for visibility |
+| **Hell's Gate** | Reads raw syscall IDs directly from NTDLL to invoke the kernel without hooked wrappers |
+| **Tartarus Gate** | Variant of Hell's Gate that handles already-hooked stubs by detecting the hook pattern |
 | **Heaven's Gate** | x86→x64 transition via `far call` to escape WOW64 context and avoid 32-bit hooks |
-| **BYOVD** | Bring Your Own Vulnerable Driver — load a legitimately signed but exploitable driver to write into kernel memory |
+| **BYOVD** | Bring Your Own Vulnerable Driver — load a signed but exploitable driver for kernel write access |
 | **LOLBins** | Living Off The Land Binaries — legitimate Windows binaries repurposed for malicious execution |
-| **Malleable C2** | Cobalt Strike profile that disguises beacon traffic as a legitimate website (Amazon, Office 365…) |
-| **JA3 / JA3S** | TLS client/server fingerprint — spoofed to look like a real browser |
-| **DCSync** | Impersonating a Domain Controller to request password hashes via the DRSUAPI replication protocol |
-| **Golden Ticket** | Forged Kerberos TGT using the `krbtgt` hash — grants unlimited domain access |
-| **ADCS ESCx** | Active Directory Certificate Services — abuse of misconfigured certificate templates (ESC1–ESC8) |
-| **RBCD** | Resource-Based Constrained Delegation — Kerberos delegation configured on the target resource itself |
-| **DCShadow** | Registering a fake Domain Controller via LDAP to inject AD objects without normal audit logs |
-| **Golden SAML** | Forging a SAML token from ADFS private key material to access cloud services without valid credentials |
-| **Pass-the-PRT** | Stealing an Azure AD Primary Refresh Token to obtain other tokens without triggering MFA |
-| **Timestomping** | Forging MACE timestamps (`Modified / Accessed / Created / Entry`) on files to mislead forensics |
-| **USNJrnl** | Update Sequence Number Journal — NTFS log of every file system change; wiped to hide activity |
-| **Opaque Predicate** | Always-true or always-false branch inserted to confuse static disassemblers |
-| **Polymorphic Engine** | Rewrites the dropper's code on each execution while preserving its function |
-| **Metamorphic** | Full binary rewrite — no stable byte pattern, no stable signature possible |
-| **Pool Party** | Windows 11 injection technique via thread pool Work Items — bypasses classic detection methods |
-| **PPID Spoofing** | Faking a process's parent PID so it appears to be launched by `explorer.exe` |
+| **Malleable C2** | Profile that disguises C2 traffic as a legitimate service (Office365, Amazon, etc.) |
+| **JA3 / JA3S** | TLS client/server fingerprint — spoofed to match a real browser's TLS handshake |
+| **PPL** | Protected Process Light — kernel-level protection on LSASS that blocks user-mode access |
+| **TxF** | Transactional NTFS — Windows feature abused to run code from a rolled-back transaction |
+| **Doppelgänging** | Process creation via TxF: execute code that appears to come from a legitimate binary |
+| **Pool Party** | Windows 11 injection via thread pool Work Items — bypasses classic injection detection |
+| **PPID Spoofing** | Faking a process's parent PID so it appears launched by `explorer.exe` |
 | **Call Stack Spoofing** | Inserting synthetic stack frames to hide the true origin of a suspicious API call |
+| **Sleep Encryption** | Encrypting the dropper's `.text` section while sleeping to evade memory scanners |
+| **Ekko / Foliage** | Sleep obfuscation techniques using ROP chains to encrypt memory during dormancy |
+| **Ed25519** | Elliptic-curve signature scheme — used to verify payload authenticity before execution |
+| **DGA** | Domain Generation Algorithm — deterministic algorithm producing hundreds of candidate C2 domains |
+| **DoH** | DNS-over-HTTPS — hides DNS queries inside HTTPS traffic to a legitimate resolver |
+| **CTX struct** | In-memory context object accumulating all recon results, used by downstream technique selection |
